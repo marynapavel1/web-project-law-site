@@ -3,7 +3,7 @@ import { NavLink, Link } from "react-router-dom";
 import styles from "./Header.module.css";
 import logoImage from "../../../assets/logo.png";
 
-const Header = () => {
+const Header = ({ onOpenModal }) => {
   return (
     <header className={styles.header}>
       <div className={styles.container}>
@@ -32,9 +32,18 @@ const Header = () => {
           >
             Послуги
           </NavLink>
-          <NavLink to="/consultation" className={styles.navLink}>
+          <button
+            className={styles.navLink}
+            onClick={() => onOpenModal()}
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              fontFamily: "inherit",
+            }}
+          >
             Замовити консультацію
-          </NavLink>
+          </button>
           <NavLink
             to="/register"
             className={({ isActive }) =>
