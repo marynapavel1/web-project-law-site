@@ -1,8 +1,7 @@
-// src/App.jsx
-
-import React from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import React, { useState } from "react";
+import { Routes, Route } from "react-router-dom";
 import Header from "./components/ui/Header/Header";
+import Modal from "./components/Modal/Modal";
 
 import HomePage from "./pages/HomePage/HomePage";
 import RegistrationPage from "./pages/Registration/Registration";
@@ -13,24 +12,36 @@ import ServicesPage from "./pages/Services/Services";
 import "./App.module.css";
 
 function App() {
-  const location = useLocation();
-  const isHomePage = location.pathname === "/";
+  const [selectedService, setSelectedService] = useState(null);
+
+  const openModal = (serviceName = null) => {
+    setSelectedService(serviceName || "консультацію");
+  };
+
+  const closeModal = () => setSelectedService(null);
 
   return (
     <div className="app-wrapper">
-      <Header />
-      {isHomePage}
+      <Header onOpenModal={openModal} />
 
       <main className="content">
         <Routes>
-          <Route index element={<HomePage />} />
-
+          <Route index element={<HomePage onOpenModal={openModal} />} />
           <Route path="/register" element={<RegistrationPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/contacts" element={<ContactsPage />} />
-          <Route path="/services" element={<ServicesPage />} />
+
+          <Route
+            path="/services"
+            element={<ServicesPage onOpenModal={openModal} />}
+          />
         </Routes>
       </main>
+      <Modal
+        isOpen={!!selectedService}
+        onClose={closeModal}
+        serviceName={selectedService}
+      />
     </div>
   );
 }

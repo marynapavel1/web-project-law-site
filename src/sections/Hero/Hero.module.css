@@ -52,8 +52,6 @@
     height: 100%;
     object-fit: contain;
     object-position: bottom;
-
-    /* Ефект "стертості" знизу */
     mask-image: linear-gradient(to bottom, black 45%, transparent 100%);
     -webkit-mask-image: linear-gradient(to bottom, black 45%, transparent 100%);
 }
