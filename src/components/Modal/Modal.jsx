@@ -1,65 +1,63 @@
-import React from "react";
-import styles from "./Modal.module.css";
+import React from 'react';
+import axios from 'axios';
+import { useAuth } from '../../context/AuthContext';
+import styles from './Modal.module.css';
 
 const Modal = ({ isOpen, onClose, serviceName }) => {
-  if (!isOpen) return null;
+    const { user } = useAuth();
 
-  const isSpecificService = serviceName && serviceName !== "консультацію";
+    if (!isOpen) return null;
 
-  const title = isSpecificService
-    ? `Ви бажаєте записатись на послугу "${serviceName}"`
-    : "Замовити консультацію";
+    const isSpecificService = serviceName && serviceName !== 'консультацію';
+    const title = isSpecificService ? `Ви бажаєте записатись на послугу "${serviceName}"` : 'Замовити консультацію';
+    const subtitle = isSpecificService ? 'Залиште Ваші контактні дані...' : 'Залиште Ваші контактні дані...';
 
-  const subtitle = isSpecificService
-    ? "Залиште Ваші контактні дані і ми зв'яжемось з вами для уточнення деталей."
-    : "Залиште Ваші контактні дані і ми зв'яжемось з вами в найближчий час.";
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-  return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        <button className={styles.closeButton} onClick={onClose}>
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M18 6L6 18"
-              stroke="white"
-              strokeWidth="1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M6 6L18 18"
-              stroke="white"
-              strokeWidth="1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+        const newOrder = {
+            email: user ? user.email : e.target.elements[2].value,
+            name: e.target.elements[0].value,
+            phone: e.target.elements[1].value,
+            service: serviceName || 'Загальна консультація',
+            date: new Date().toLocaleDateString(),
+            status: "В обробці"
+        };
 
-        <h2 className={styles.title}>{title}</h2>
-        <p className={styles.subtitle}>{subtitle}</p>
+        try {
+            await axios.post('http://localhost:3001/consultations', newOrder);
+            alert('Заявку успішно відправлено!');
+            onClose();
+        } catch (error) {
+            console.error(error);
+            alert('Помилка при відправці');
+        }
+    };
 
-        <form className={styles.form}>
-          <input
-            type="text"
-            placeholder="Ваше Ім'я та Фамілія"
-            className={styles.input}
-          />
-          <input type="tel" placeholder="Телефон" className={styles.input} />
-          <input type="email" placeholder="Email" className={styles.input} />
-          <button type="submit" className={styles.submitButton}>
-            Відправити
-          </button>
-        </form>
-      </div>
-    </div>
-  );
+    return (
+        <div className={styles.overlay} onClick={onClose}>
+            <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+                <button className={styles.closeButton} onClick={onClose}>
+                    X
+                </button>
+                <h2 className={styles.title}>{title}</h2>
+                <p className={styles.subtitle}>{subtitle}</p>
+
+                <form className={styles.form} onSubmit={handleSubmit}>
+                    <input type="text" placeholder="Ваше Ім'я та Фамілія" className={styles.input} required />
+                    <input type="tel" placeholder="Телефон" className={styles.input} required />
+                    <input
+                        type="email"
+                        placeholder="Email"
+                        className={styles.input}
+                        defaultValue={user ? user.email : ''}
+                        required
+                    />
+                    <button type="submit" className={styles.submitButton}>Відправити</button>
+                </form>
+            </div>
+        </div>
+    );
 };
 
 export default Modal;
