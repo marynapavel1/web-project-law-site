@@ -2,10 +2,9 @@ import React, { useEffect } from "react";
 import Hero from "../../sections/Hero/Hero";
 import styles from "./HomePage.module.css";
 
-const HomePage = () => {
+const HomePage = ({ onOpenModal }) => {
   useEffect(() => {
     document.body.style.overflow = "hidden";
-
     return () => {
       document.body.style.overflow = "auto";
     };
@@ -13,7 +12,7 @@ const HomePage = () => {
 
   return (
     <div className={styles.homePage}>
-      <Hero />
+      <Hero onOpenModal={onOpenModal} />
     </div>
   );
 };
